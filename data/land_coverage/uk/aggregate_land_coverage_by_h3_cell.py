@@ -1,16 +1,14 @@
-from dataclasses import asdict, dataclass
-from typing import get_args
-import ipdb
+import glob
 import json
 import os
 import sys
+from dataclasses import asdict, dataclass
+from typing import Optional, get_args
 
 import h3
-import matplotlib.pyplot as plt
 import numpy as np
 import rasterio
 from pyproj import Transformer
-import glob
 
 this_directory = os.path.dirname(os.path.abspath(__file__))
 data_directory = os.path.abspath(this_directory + "/../../../data")
@@ -18,7 +16,8 @@ for path in [data_directory]:
     if path not in sys.path:
         sys.path.append(path)
 
-from map_class_number_and_name import SimplifiedAreaType, map_class_number_to_simplified_area_type
+from map_class_number_and_name import (
+    SimplifiedAreaType, map_class_number_to_simplified_area_type)
 
 # Percentage data contains all 21 bands, one for each land cover type.
 # The 21 categories (and CEH's aggregated 10 categories) are shown in Table 1 of the file
@@ -47,7 +46,7 @@ class H3Cell:
     h3_cell_id: str
     pixel_count: int
     simplified_coverage_type_cumulative_percentages: dict[SimplifiedAreaType, int]
-    any_pixel_non_zero_percentage: bool
+    any_pixel_non_zero_percentage: Optional[bool] = None
 
     def __init__(self, h3_cell_id: str):
         self.h3_cell_id = h3_cell_id
@@ -154,10 +153,11 @@ def get_lat_lon_from_pixel_coordinates(x: int, y: int, coordinate_reference_syst
 
 def save_aggregated_data_for_region(region_name: str, data_for_region: DataForRegion):
     serializable: list[object] = []
-    for h3_id, cell in data_for_region.items():
+    for cell in data_for_region.values():
         if not cell.any_pixel_non_zero_percentage:
             continue
         cell_dict = asdict(cell)
+        del cell_dict["any_pixel_non_zero_percentage"]
         serializable.append(cell_dict)
 
     with open(output_file_path.format(region_name=region_name), "w") as f:
@@ -173,7 +173,7 @@ def load_aggregated_data_for_region(region_name: str) -> DataForRegion:
         cell = H3Cell(h3_cell_id=cell_dict["h3_cell_id"])
         cell.pixel_count = cell_dict["pixel_count"]
         cell.simplified_coverage_type_cumulative_percentages = cell_dict["simplified_coverage_type_cumulative_percentages"]
-        cell.any_pixel_non_zero_percentage = cell_dict["any_pixel_non_zero_percentage"]
+        cell.any_pixel_non_zero_percentage = None
         data_for_region[cell.h3_cell_id] = cell
 
     return data_for_region

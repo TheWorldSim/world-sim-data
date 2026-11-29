@@ -3,13 +3,9 @@
 
 ## Purpose
 
-The goal of this code is to create a 10x10 km (and maybe a 5x5 km) grid of the
-UK for use in the National Energy Explorer sim.  Currently the simulation uses
-400 tiles covering the land and ~1/3 of the UK's EEZ sea area.  This forms about
-200 (197) tiles of 35x35km.
-
-But it would be good to be able to show a finer grain (high resolution)
-approximation of the land cover of the UK.
+This code creates a coarser resolution DGG of the land coverage in the UK's
+EEZ (Exclusive Economic Zone) from the UK Centre for Ecology & Hydrology (CEH)
+Land Cover Map 2024.
 
 
 ## Data in ceh_1km_data
@@ -29,10 +25,10 @@ preferable.
 
 ## Processing data
 
-Run `python aggregate_land_coverage_by_h3_cell.py` to generate the [gb_aggregated_land_coverage_h3_r5.json](gb_aggregated_land_coverage_h3_r5.json) and [ni_aggregated_land_coverage_h3_r5.json](ni_aggregated_land_coverage_h3_r5.json) files.
+Run `uv run aggregate_land_coverage_by_h3_cell.py` to generate the [gb_aggregated_land_coverage_h3_r5.json](gb_aggregated_land_coverage_h3_r5.json) and [ni_aggregated_land_coverage_h3_r5.json](ni_aggregated_land_coverage_h3_r5.json) files.
 
-Run `python find_dominant_land_coverage_by_h3_cell.py` to generate the [gb_dominant_land_coverage_h3_r5.json](gb_dominant_land_coverage_h3_r5.json) and [ni_dominant_land_coverage_h3_r5.json](ni_dominant_land_coverage_h3_r5.json) files.
+Run `uv run find_dominant_land_coverage_by_h3_cell.py` to generate the [gb_dominant_land_coverage_h3_r5.json](gb_dominant_land_coverage_h3_r5.json) and [ni_dominant_land_coverage_h3_r5.json](ni_dominant_land_coverage_h3_r5.json) files.
 
-Run `python plot_dominant_land_coverage_h3_cells.py` to generate a plot of the dominant land coverage json files which currently looks like:
+Run `uv run filter_and_plot_dominant_land_coverage_h3_cells.py` filters cells to those above a threshold and generates a plot of the dominant land coverage json files which currently looks like:
 
 [![Dominant Land Coverage by H3 Cell](dominant_land_coverage_by_h3_cell.png)](dominant_land_coverage_by_h3_cell.png)
